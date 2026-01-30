@@ -10,7 +10,8 @@ namespace P2PSystemDemo
         {
             try
             {
-                byte[] bytes = Encoding.UTF8.GetBytes(data + "<EOF>");
+                string encrypted = CryptoHelper.Encrypt(data);
+                byte[] bytes = Encoding.UTF8.GetBytes(encrypted + "<EOF>");
                 client.GetStream().Write(bytes, 0, bytes.Length);
             }
             catch { /*  հետագայում ավելացնել */ }
@@ -19,9 +20,14 @@ namespace P2PSystemDemo
         // ստանում է տվյալներ
         public string Receive(TcpClient client)
         {
-            byte[] buffer = new byte[1024];
+            byte[] buffer = new byte[2048];
             int read = client.GetStream().Read(buffer, 0, buffer.Length);
-            return Encoding.UTF8.GetString(buffer, 0, read).Replace("<EOF>", "");
+
+            string encrypted = Encoding.UTF8
+                .GetString(buffer, 0, read)
+                .Replace("<EOF>", "");
+
+            return CryptoHelper.Decrypt(encrypted);
         }
     }
 }
